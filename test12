@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PETUALANGAN SIGER: Misteri Sudut & Lingkaran</title>
+  <!-- Tailwind CSS CDN with graceful fallback in custom CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --maroon: #800000;
+      --maroon-dark: #5c0000;
+      --gold: #D4AF37;
+      --gold-light: #F3D97E;
+      --cream: #FFF8E7;
+      --cream-dark: #F2E6C9;
+      --brown: #4B2E24;
+      --white: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: var(--brown);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    h1, h2, h3, .font-game { font-family: 'Fredoka', 'Inter', sans-serif; }
+
+    /* Tapis decorative background pattern */
+    .bg-tapis {
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(rgba(212, 175, 55, 0.14) 2px, transparent 2px),
+        linear-gradient(135deg, rgba(128, 0, 0, 0.04) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(128, 0, 0, 0.04) 25%, transparent 25%);
+      background-size: 32px 32px, 64px 64px, 64px 64px;
+    }
+
+    .card-siger {
+      background: var(--white);
+      border: 2px solid var(--gold);
+      border-radius: 1.25rem;
+      box-shadow: 0 10px 25px rgba(75, 46, 36, 0.1);
+    }
+
+    .btn-siger {
+      background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));
+      color: var(--white);
+      border: 2px solid var(--gold);
+      border-radius: 0.9rem;
+      min-height: 44px;
+      font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-siger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(128, 0, 0, 0.28);
+    }
+    .btn-siger:active { transform: translateY(0); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #b8911e);
+      color: var(--brown);
+      border: 2px solid var(--brown);
+      border-radius: 0.9rem;
+      min-height: 44px;
+      font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(212, 175, 55, 0.4); }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--maroon);
+      border: 2px solid var(--maroon);
+      border-radius: 0.9rem;
+      min-height: 44px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-outline:hover { background: var(--cream-dark); }
+
+    /* Glow animation for Siger Crown */
+    @keyframes sigerGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.55)); transform: translateY(0); }
+      50% { filter: drop-shadow(0 0 22px rgba(212, 175, 55, 0.95)); transform: translateY(-5px); }
+    }
+    .animate-siger { animation: sigerGlow 3s ease-in-out infinite; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeInUp 0.35s ease forwards; }
+
+    canvas.sim-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fffdf7;
+      border: 2px solid var(--gold);
+      border-radius: 1rem;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas.sim-canvas:active { cursor: grabbing; }
+
+    /* Custom accessible slider */
+    input[type="range"].siger-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e7d9b8;
+      outline: none;
+    }
+    input[type="range"].siger-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--maroon);
+      border: 3px solid var(--gold);
+      cursor: pointer;
+    }
+
+    /* Hidden utility fallback */
+    .hidden { display: none !important; }
+
+    /* Toast / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 22, 15, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    /* Print Styling */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .card-siger { border: 1px solid #333 !important; box-shadow: none !important; break-inside: avoid; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body class="bg-tapis">
+
+  <!-- TOP NAVIGATION BAR (Hidden on Welcome Screen & Print) -->
+  <header id="topNav" class="no-print hidden sticky top-0 z-40 bg-[#800000] text-white border-b-4 border-[#D4AF37] shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="navigate('dashboard')">
+        <svg class="w-9 h-9" viewBox="0 0 64 40" fill="none">
+          <path d="M4 34L10 14L20 26L32 4L44 26L54 14L60 34H4Z" fill="#D4AF37" stroke="#FFF8E7" stroke-width="2"/>
+          <circle cx="32" cy="24" r="3" fill="#800000"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="font-game text-base sm:text-lg font-bold text-[#F3D97E]">PETUALANGAN SIGER</div>
+          <div class="text-[10px] sm:text-xs text-[#FFF8E7] opacity-90" id="navPlayerInfo">SMAN 1 Gedongtataan</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="navigate('dashboard')" class="px-3 py-1.5 rounded-lg bg-[#5c0000] hover:bg-[#4b2e24] text-xs sm:text-sm font-semibold border border-[#D4AF37] min-h-[38px]">🗺️ Peta</button>
+        <button onclick="navigate('lkpd')" class="px-3 py-1.5 rounded-lg bg-[#5c0000] hover:bg-[#4b2e24] text-xs sm:text-sm font-semibold border border-[#D4AF37] min-h-[38px]">📝 LKPD</button>
+        <button onclick="navigate('rumus')" class="px-3 py-1.5 rounded-lg bg-[#5c0000] hover:bg-[#4b2e24] text-xs sm:text-sm font-semibold border border-[#D4AF37] min-h-[38px]">📖 Rumus</button>
+        <button onclick="toggleAudio()" id="btnAudio" class="px-2.5 py-1.5 rounded-lg bg-[#D4AF37] text-[#4B2E24] text-xs sm:text-sm font-bold min-h-[38px]" title="Audio ON/OFF">🔇 OFF</button>
+        <button onclick="toggleFullScreen()" class="px-2.5 py-1.5 rounded-lg bg-[#5c0000] border border-[#D4AF37] text-xs sm:text-sm min-h-[38px]" title="Layar Penuh">⛶</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+    <!-- ==================== 1. WELCOME SCREEN ==================== -->
+    <section id="view-welcome" class="fade-in min-h-[88vh] flex flex-col items-center justify-center text-center py-6">
+      <div class="card-siger max-w-4xl w-full p-5 sm:p-8 relative overflow-hidden">
+        <!-- Decorative Top Bar -->
+        <div class="h-2 w-full bg-gradient-to-r from-[#800000] via-[#D4AF37] to-[#800000] absolute top-0 left-0"></div>
+
+        <!-- Identity Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF8E7] border border-[#D4AF37] text-xs sm:text-sm font-semibold text-[#800000] mb-4">
+          <span>🏫 SMAN 1 Gedongtataan • Pesawaran, Lampung</span>
+          <span class="hidden sm:inline">|</span>
+          <span class="hidden sm:inline">Matematika SMA Kelas XI (Fase F)</span>
+        </div>
+
+        <!-- SVG Hero Illustration: Mahkota Siger, Raka & Jalak -->
+        <div class="flex flex-col items-center justify-center my-2">
+          <svg class="w-40 h-28 sm:w-52 sm:h-36 animate-siger" viewBox="0 0 240 140" fill="none">
+            <!-- Rays -->
+            <circle cx="120" cy="65" r="56" fill="rgba(212,175,55,0.12)"/>
+            <circle cx="120" cy="65" r="42" fill="rgba(212,175,55,0.2)"/>
+            <!-- Mahkota Siger -->
+            <path d="M35 105 L50 52 L75 80 L95 40 L120 12 L145 40 L165 80 L190 52 L205 105 Z" fill="#D4AF37" stroke="#800000" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M42 105 H198 V116 H42 Z" fill="#800000" stroke="#D4AF37" stroke-width="3"/>
+            <!-- Five Gems representing 5 Geometry Lights -->
+            <circle cx="60" cy="95" r="6" fill="#FFF8E7" stroke="#800000" stroke-width="2"/>
+            <circle cx="90" cy="95" r="6" fill="#FFF8E7" stroke="#800000" stroke-width="2"/>
+            <circle cx="120" cy="92" r="8" fill="#800000" stroke="#FFF8E7" stroke-width="2.5"/>
+            <circle cx="150" cy="95" r="6" fill="#FFF8E7" stroke="#800000" stroke-width="2"/>
+            <circle cx="180" cy="95" r="6" fill="#FFF8E7" stroke="#800000" stroke-width="2"/>
+            <text x="120" y="135" text-anchor="middle" fill="#800000" font-weight="800" font-size="14" font-family="Fredoka, sans-serif">SIGER • GEOMETRI</text>
+          </svg>
+        </div>
+
+        <h1 class="font-game text-3xl sm:text-5xl font-extrabold text-[#800000] tracking-tight">
+          PETUALANGAN SIGER
+        </h1>
+        <p class="font-game text-lg sm:text-2xl font-semibold text-[#B8911E] mt-1">
+          MISTERI SUDUT &amp; LINGKARAN
+        </p>
+        <p class="text-xs sm:text-sm text-[#4B2E24] font-medium mt-1">
+          Simulasi Interaktif Geometri &amp; Eksplorasi Ruang (Lingkaran • 9 Pertemuan)
+        </p>
+
+        <!-- Characters Preview -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5 max-w-2xl mx-auto">
+          <div class="bg-[#FFF8E7] border border-[#D4AF37] rounded-xl p-2 flex flex-col items-center">
+            <svg class="w-12 h-12" viewBox="0 0 64 64"><circle cx="32" cy="24" r="14" fill="#F6C89F" stroke="#4B2E24" stroke-width="2.5"/><path d="M18 22 C18 8, 46 8, 46 22 Z" fill="#4B2E24"/><circle cx="27" cy="24" r="2" fill="#4B2E24"/><circle cx="37" cy="24" r="2" fill="#4B2E24"/><path d="M27 31 Q32 35 37 31" stroke="#800000" stroke-width="2.5" fill="none"/><path d="M16 58 C16 40, 48 40, 48 58 Z" fill="#800000" stroke="#D4AF37" stroke-width="2.5"/><path d="M20 48 L32 42 L44 48" stroke="#D4AF37" stroke-width="2" fill="none"/></svg>
+            <span class="text-xs font-bold text-[#800000]">Raka</span>
+            <span class="text-[10px] text-[#4B2E24]">Penjelajah Tapis</span>
+          </div>
+          <div class="bg-[#FFF8E7] border border-[#D4AF37] rounded-xl p-2 flex flex-col items-center">
+            <svg class="w-12 h-12" viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="16" ry="18" fill="#4B2E24"/><ellipse cx="32" cy="40" rx="10" ry="11" fill="#FFF8E7"/><circle cx="26" cy="28" r="3" fill="#FFF8E7"/><circle cx="26" cy="28" r="1.5" fill="#000"/><circle cx="38" cy="28" r="3" fill="#FFF8E7"/><circle cx="38" cy="28" r="1.5" fill="#000"/><polygon points="32,31 27,37 37,37" fill="#D4AF37"/><path d="M12 34 L20 26 L18 42 Z" fill="#800000"/><path d="M52 34 L44 26 L46 42 Z" fill="#800000"/></svg>
+            <span class="text-xs font-bold text-[#800000]">Jalak</span>
+            <span class="text-[10px] text-[#4B2E24]">Sahabat Cerdas</span>
+          </div>
+          <div class="bg-[#FFF8E7] border border-[#D4AF37] rounded-xl p-2 flex flex-col items-center">
+            <svg class="w-12 h-12" viewBox="0 0 64 64"><circle cx="32" cy="26" r="13" fill="#F6C89F" stroke="#4B2E24" stroke-width="2"/><path d="M16 18 L24 10 L32 4 L40 10 L48 18 Z" fill="#D4AF37" stroke="#800000" stroke-width="2"/><circle cx="27" cy="26" r="2" fill="#4B2E24"/><circle cx="37" cy="26" r="2" fill="#4B2E24"/><path d="M28 32 Q32 35 36 32" stroke="#800000" stroke-width="2" fill="none"/><path d="M14 58 C14 41, 50 41, 50 58 Z" fill="#D4AF37" stroke="#800000" stroke-width="2"/></svg>
+            <span class="text-xs font-bold text-[#800000]">Mbak Siger</span>
+            <span class="text-[10px] text-[#4B2E24]">Mentor Geometri</span>
+          </div>
+          <div class="bg-[#FFF8E7] border border-[#D4AF37] rounded-xl p-2 flex flex-col items-center">
+            <svg class="w-12 h-12" viewBox="0 0 64 64"><circle cx="32" cy="28" r="15" fill="#800000" stroke="#D4AF37" stroke-width="3"/><path d="M18 16 L24 6 L32 12 L40 6 L46 16 Z" fill="#D4AF37"/><circle cx="26" cy="27" r="3" fill="#F3D97E"/><circle cx="38" cy="27" r="3" fill="#F3D97E"/><path d="M26 35 H38" stroke="#F3D97E" stroke-width="3"/><rect x="18" y="45" width="28" height="14" rx="5" fill="#4B2E24" stroke="#D4AF37" stroke-width="2"/></svg>
+            <span class="text-xs font-bold text-[#800000]">Penjaga Siger</span>
+            <span class="text-[10px] text-[#4B2E24]">Ujian Terakhir</span>
+          </div>
+        </div>
+
+        <!-- Opening Story -->
+        <div class="bg-[#FFF8E7] border-l-4 border-[#800000] rounded-r-xl p-4 text-left text-xs sm:text-sm leading-relaxed mb-6">
+          <p class="italic text-[#4B2E24]">
+            "Legenda mengatakan bahwa di tanah Lampung tersimpan sebuah <strong>Mahkota Siger</strong> yang memiliki lima cahaya geometri. Suatu hari, kelima cahaya tersebut menghilang dan menyebarkan misteri ke seluruh penjuru negeri. <strong>Raka</strong> dan <strong>Jalak</strong> harus melewati lima wilayah misterius, memecahkan persoalan matematika, dan menemukan rahasia lingkaran untuk mengembalikan cahaya Mahkota Siger."
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="startOrContinue()" class="btn-siger px-6 py-3 text-base">🚀 MULAI PETUALANGAN</button>
+          <button onclick="openModal('modalGuide')" class="btn-gold px-5 py-3 text-sm sm:text-base">📜 PETUNJUK</button>
+          <button onclick="openIdentityModal()" class="btn-outline px-5 py-3 text-sm sm:text-base">👤 IDENTITAS PEMAIN</button>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-[#4B2E24]">
+          <button onclick="openTeacherDemoModal()" class="underline font-semibold hover:text-[#800000]">🔑 Mode Demo Guru</button>
+          <span>•</span>
+          <button onclick="confirmReset()" class="underline text-red-700 hover:text-red-900">🗑️ Reset Data</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. DASHBOARD / PETA WILAYAH ==================== -->
+    <section id="view-dashboard" class="hidden fade-in">
+      <div class="card-siger p-4 sm:p-6 mb-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-game text-2xl sm:text-3xl font-bold text-[#800000]">🗺️ Peta Petualangan Lampung</h2>
+            <p class="text-sm text-[#4B2E24]">Halo, <strong id="dashName">Petualang</strong> (<span id="dashClass">-</span> • Absen <span id="dashAbsen">-</span>)! Pilih wilayah untuk mengembalikan cahaya Mahkota Siger.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="px-4 py-2 rounded-xl bg-[#FFF8E7] border border-[#D4AF37] text-center">
+              <div class="text-[11px] font-semibold text-[#4B2E24]">TOTAL BINTANG</div>
+              <div class="font-game text-lg font-bold text-[#800000]" id="dashTotalStars">0 / 15 ⭐</div>
+            </div>
+            <button onclick="saveProgressToast()" class="btn-gold px-4 py-2 text-xs sm:text-sm">💾 Simpan Progres</button>
+            <button onclick="window.print()" class="btn-outline px-4 py-2 text-xs sm:text-sm">🖨️ Cetak PDF</button>
+          </div>
+        </div>
+        <div id="demoBadge" class="hidden mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 border border-green-500 text-green-800 text-xs font-bold">
+          ✅ Mode Demo Guru Aktif — Semua Misi Terbuka
+        </div>
+      </div>
+
+      <!-- 5 Islands Grid -->
+      <div id="missionMap" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- ==================== 3. MISI 1: GERBANG ORNAMEN LINGKARAN ==================== -->
+    <section id="view-m1" class="hidden fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#D4AF37] text-[#4B2E24]">Pertemuan 1–2 • Misi 1</span>
+          <h2 class="font-game text-2xl sm:text-3xl font-bold text-[#800000] mt-1">1. Gerbang Ornamen Lingkaran</h2>
+        </div>
+        <button onclick="navigate('dashboard')" class="btn-outline px-4 py-2 text-sm">⬅ Kembali ke Peta</button>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button onclick="switchM1Tab('1a')" id="tabM1A" class="btn-siger px-4 py-2 text-sm">Submisi 1A: Unsur Lingkaran</button>
+        <button onclick="switchM1Tab('1b')" id="tabM1B" class="btn-outline px-4 py-2 text-sm">Submisi 1B: Keliling &amp; Luas Tapis</button>
+      </div>
+
+      <!-- Submisi 1A -->
+      <div id="m1-sub-1a" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card-siger p-4">
+          <h3 class="font-game text-lg font-bold text-[#800000] mb-2">🔍 Klik Unsur Lingkaran</h3>
+          <canvas id="canvasM1" class="sim-canvas" width="480" height="400"></canvas>
+          <div class="flex flex-wrap gap-1.5 mt-3" id="m1ElementButtons"></div>
+        </div>
+        <div class="card-siger p-4 flex flex-col justify-between">
+          <div>
+            <div class="inline-block px-3 py-1 rounded-full bg-[#FFF8E7] border border-[#D4AF37] text-xs font-bold text-[#800000] mb-2">Mbak Siger Menjelaskan</div>
+            <h3 id="m1ElTitle" class="font-game text-2xl font-bold text-[#800000]">Pilih salah satu unsur!</h3>
+            <p id="m1ElDef" class="text-sm text-[#4B2E24] mt-2 leading-relaxed">Klik tombol unsur lingkaran di bawah gambar untuk melihat definisi, ilustrasi, dan contohnya dalam budaya Lampung.</p>
+            <div id="m1ElExample" class="mt-3 p-3 rounded-xl bg-[#FFF8E7] border border-[#D4AF37] text-xs sm:text-sm hidden"></div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-[#e7d9b8]">
+            <h4 class="font-bold text-sm text-[#800000] mb-2">🎯 Mini Kuis Pencocokan Unsur</h4>
+            <p id="m1MatchQ" class="text-xs sm:text-sm mb-2">Bagian lingkaran yang menghubungkan dua titik pada keliling melalui titik pusat disebut...</p>
+            <div class="grid grid-cols-2 gap-2" id="m1MatchOpts"></div>
+            <div id="m1MatchFeedback" class="mt-2 text-xs font-semibold"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submisi 1B -->
+      <div id="m1-sub-1b" class="hidden card-siger p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-game text-xl font-bold text-[#800000]">🧶 Tantangan Ornamen Kain Tapis &amp; Tampah</h3>
+            <p class="text-xs sm:text-sm text-[#4B2E24]">Gunakan rumus <strong>K = 2πr</strong> atau <strong>πd</strong> dan <strong>L = πr²</strong> (π = 22/7 atau 3,14).</p>
+          </div>
+          <span id="m1QuizScoreBadge" class="px-3 py-1 rounded-full bg-[#D4AF37] text-[#4B2E24] font-bold text-xs">Skor: 0 / 5</span>
+        </div>
+        <div id="m1QuizContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. MISI 2: LABORATORIUM SUDUT SIGER ==================== -->
+    <section id="view-m2" class="hidden fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#D4AF37] text-[#4B2E24]">Pertemuan 3–4 • Misi 2</span>
+          <h2 class="font-game text-2xl sm:text-3xl font-bold text-[#800000] mt-1">2. Laboratorium Sudut Siger</h2>
+        </div>
+        <button onclick="navigate('dashboard')" class="btn-outline px-4 py-2 text-sm">⬅ Kembali ke Peta</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card-siger p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-game text-lg font-bold text-[#800000]">🧪 Geser Titik P, A, atau B!</h3>
+            <span class="text-xs px-2 py-0.5 rounded bg-[#FFF8E7] border border-[#D4AF37]">Mouse / Sentuh</span>
+          </div>
+          <canvas id="canvasM2" class="sim-canvas" width="480" height="420"></canvas>
+          <div class="grid grid-cols-2 gap-3 mt-3">
+            <div class="p-3 rounded-xl bg-[#800000] text-white text-center">
+              <div class="text-xs opacity-90">Sudut Pusat ∠AOB</div>
+              <div id="m2CentralVal" class="font-game text-2xl font-bold text-[#F3D97E]">120°</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#FFF8E7] border-2 border-[#D4AF37] text-center">
+              <div class="text-xs text-[#4B2E24]">Sudut Keliling ∠APB</div>
+              <div id="m2InscribedVal" class="font-game text-2xl font-bold text-[#800000]">60°</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-siger p-4 flex flex-col gap-3">
+          <h3 class="font-game text-lg font-bold text-[#800000]">📊 Tabel Pengamatan (Min. 3 Percobaan)</h3>
+          <p class="text-xs text-[#4B2E24]">Geser titik <strong>P</strong> ke posisi berbeda pada busur yang berlawanan dengan busur AB, lalu klik <strong>Simpan Pengamatan</strong>.</p>
+          <button onclick="saveM2Observation()" class="btn-gold px-4 py-2 text-sm w-full">➕ SIMPAN PENGAMATAN SAAT INI</button>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm border-collapse border border-[#D4AF37]">
+              <thead class="bg-[#800000] text-white">
+                <tr>
+                  <th class="p-2 border border-[#D4AF37]">No</th>
+                  <th class="p-2 border border-[#D4AF37]">Sudut Pusat</th>
+                  <th class="p-2 border border-[#D4AF37]">Sudut Keliling</th>
+                  <th class="p-2 border border-[#D4AF37]">Hubungan</th>
+                </tr>
+              </thead>
+              <tbody id="m2ObsTable" class="text-center bg-[#FFF8E7]"></tbody>
+            </table>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#FFF8E7] border border-[#D4AF37] text-xs space-y-2 mt-1">
+            <div class="font-bold text-[#800000]">💡 Pertanyaan Discovery Learning:</div>
+            <label class="block">1. Apa yang terjadi pada ∠APB saat titik P digeser?
+              <input id="m2Q1" type="text" class="w-full mt-1 p-1.5 rounded border border-[#D4AF37] bg-white" placeholder="Tulis pengamatanmu..." onchange="saveInputData()"/>
+            </label>
+            <label class="block">2. Apa kesimpulan hubungan ∠AOB dan ∠APB?
+              <input id="m2Q2" type="text" class="w-full mt-1 p-1.5 rounded border border-[#D4AF37] bg-white" placeholder="Sudut pusat = ... × sudut keliling" onchange="saveInputData()"/>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. MISI 3: BENGKEL JURING & BUSUR ==================== -->
+    <section id="view-m3" class="hidden fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#D4AF37] text-[#4B2E24]">Pertemuan 5–6 • Misi 3</span>
+          <h2 class="font-game text-2xl sm:text-3xl font-bold text-[#800000] mt-1">3. Bengkel Juring dan Busur</h2>
+        </div>
+        <button onclick="navigate('dashboard')" class="btn-outline px-4 py-2 text-sm">⬅ Kembali ke Peta</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card-siger p-4">
+          <h3 class="font-game text-lg font-bold text-[#800000] mb-2">🎨 Simulasi Desain Ornamen Tapis</h3>
+          <canvas id="canvasM3" class="sim-canvas" width="480" height="380"></canvas>
+          <div class="space-y-3 mt-4">
+            <div>
+              <div class="flex justify-between text-xs sm:text-sm font-bold">
+                <span>Jari-jari (r)</span><span id="m3RVal" class="text-[#800000]">14 cm</span>
+              </div>
+              <input id="m3RSlider" type="range" min="7" max="28" value="14" class="siger-slider" oninput="updateM3()"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs sm:text-sm font-bold">
+                <span>Sudut Pusat (α)</span><span id="m3AVal" class="text-[#800000]">90°</span>
+              </div>
+              <input id="m3ASlider" type="range" min="20" max="175" value="90" class="siger-slider" oninput="updateM3()"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-siger p-4 flex flex-col gap-3">
+          <h3 class="font-game text-lg font-bold text-[#800000]">📐 Hasil Perhitungan Real-Time</h3>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-[#FFF8E7] border border-[#D4AF37]">
+              <div class="text-xs text-[#4B2E24]">Panjang Busur (s)</div>
+              <div id="m3Busur" class="font-game text-xl font-bold text-[#800000]">21.99 cm</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#FFF8E7] border border-[#D4AF37]">
+              <div class="text-xs text-[#4B2E24]">Luas Juring (Lj)</div>
+              <div id="m3Juring" class="font-game text-xl font-bold text-[#800000]">153.94 cm²</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#FFF8E7] border border-[#D4AF37]">
+              <div class="text-xs text-[#4B2E24]">Luas Lingkaran</div>
+              <div id="m3Lingkaran" class="font-game text-xl font-bold text-[#800000]">615.75 cm²</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#800000] text-white">
+              <div class="text-xs opacity-90">Luas Tembereng (Lt)</div>
+              <div id="m3Tembereng" class="font-game text-xl font-bold text-[#F3D97E]">55.94 cm²</div>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#FFF8E7] text-xs space-y-1 border border-[#D4AF37]">
+            <div><strong>Rumus:</strong> s = (α/360°) × 2πr</div>
+            <div><strong>Luas Juring:</strong> Lj = (α/360°) × πr²</div>
+            <div><strong>Luas Tembereng:</strong> Lt = Lj − (½ × r² × sin α)</div>
+          </div>
+          <button onclick="saveM3Design()" class="btn-siger px-4 py-2.5 text-sm">💾 SIMPAN RANCANGAN ORNAMEN</button>
+          <div id="m3SavedList" class="text-xs space-y-1 max-h-36 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. MISI 4: BENTENG TALI BUSUR ==================== -->
+    <section id="view-m4" class="hidden fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#D4AF37] text-[#4B2E24]">Pertemuan 7–8 • Misi 4</span>
+          <h2 class="font-game text-2xl sm:text-3xl font-bold text-[#800000] mt-1">4. Benteng Tali Busur</h2>
+        </div>
+        <button onclick="navigate('dashboard')" class="btn-outline px-4 py-2 text-sm">⬅ Kembali ke Peta</button>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button onclick="switchM4Tab('4a')" id="tabM4A" class="btn-siger px-4 py-2 text-sm">Submisi 4A: Tali Busur &amp; Apotema</button>
+        <button onclick="switchM4Tab('4b')" id="tabM4B" class="btn-outline px-4 py-2 text-sm">Submisi 4B: Segi Empat Tali Busur</button>
+      </div>
+
+      <!-- 4A -->
+      <div id="m4-sub-4a" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card-siger p-4">
+          <canvas id="canvasM4A" class="sim-canvas" width="480" height="380"></canvas>
+          <div class="mt-3">
+            <div class="flex justify-between text-xs sm:text-sm font-bold">
+              <span>Jarak Apotema (d)</span><span id="m4DVal" class="text-[#800000]">6 cm</span>
+            </div>
+            <input id="m4DSlider" type="range" min="0" max="9" step="0.5" value="6" class="siger-slider" oninput="updateM4A()"/>
+          </div>
+        </div>
+        <div class="card-siger p-4 space-y-3">
+          <h3 class="font-game text-xl font-bold text-[#800000]">📏 Hubungan Apotema &amp; Tali Busur</h3>
+          <p class="text-xs sm:text-sm">Jari-jari tetap <strong>r = 10 cm</strong>. Geser slider apotema (d) mendekati atau menjauhi titik pusat O!</p>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-[#FFF8E7] border border-[#D4AF37]">
+              <div class="text-xs">Apotema (d)</div>
+              <div id="m4Apotema" class="font-game text-xl font-bold text-[#800000]">6.0 cm</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#FFF8E7] border border-[#D4AF37]">
+              <div class="text-xs">Setengah Tali Busur</div>
+              <div id="m4HalfChord" class="font-game text-xl font-bold text-[#800000]">8.0 cm</div>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-[#800000] text-white text-center">
+            <div class="text-xs">Panjang Tali Busur AB = 2√(r² − d²)</div>
+            <div id="m4Chord" class="font-game text-2xl font-bold text-[#F3D97E]">16.0 cm</div>
+          </div>
+          <p class="text-xs text-[#4B2E24] bg-[#FFF8E7] p-3 rounded-xl border border-[#D4AF37]">
+            💡 <strong>Kesimpulan:</strong> Semakin kecil jarak apotema (semakin dekat ke pusat), semakin <strong>panjang</strong> tali busurnya. Tali busur terpanjang adalah <strong>diameter</strong> (saat d = 0).
+          </p>
+        </div>
+      </div>
+
+      <!-- 4B -->
+      <div id="m4-sub-4b" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card-siger p-4">
+          <h3 class="font-game text-lg font-bold text-[#800000] mb-2">🔷 Geser Titik A, B, C, atau D!</h3>
+          <canvas id="canvasM4B" class="sim-canvas" width="480" height="400"></canvas>
+        </div>
+        <div class="card-siger p-4 flex flex-col gap-3">
+          <h3 class="font-game text-xl font-bold text-[#800000]">⚖️ Teorema Segi Empat Tali Busur</h3>
+          <div class="grid grid-cols-2 gap-2 text-center text-sm font-bold">
+            <div class="p-2.5 rounded-xl bg-[#FFF8E7] border border-[#D4AF37]">∠A = <span id="m4AngA">90°</span></div>
+            <div class="p-2.5 rounded-xl bg-[#FFF8E7] border border-[#D4AF37]">∠C = <span id="m4AngC">90°</span></div>
+            <div class="p-2.5 rounded-xl bg-[#800000] text-white col-span-2">∠A + ∠C = <span id="m4SumAC">180°</span></div>
+            <div class="p-2.5 rounded-xl bg-[#FFF8E7] border border-[#D4AF37]">∠B = <span id="m4AngB">90°</span></div>
+            <div class="p-2.5 rounded-xl bg-[#FFF8E7] border border-[#D4AF37]">∠D = <span id="m4AngD">90°</span></div>
+            <div class="p-2.5 rounded-xl bg-[#800000] text-white col-span-2">∠B + ∠D = <span id="m4SumBD">180°</span></div>
+          </div>
+          <button onclick="saveM4Observation()" class="btn-gold px-4 py-2 text-sm">➕ SIMPAN PERCOBAAN</button>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse border border-[#D4AF37]">
+              <thead class="bg-[#800000] text-white">
+                <tr><th class="p-1.5">No</th><th class="p-1.5">∠A + ∠C</th><th class="p-1.5">∠B + ∠D</th></tr>
+              </thead>
+              <tbody id="m4ObsTable" class="text-center bg-[#FFF8E7]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. MISI 5: ISTANA PENJAGA SIGER (UJIAN HOTS) ==================== -->
+    <section id="view-m5" class="hidden fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#D4AF37] text-[#4B2E24]">Pertemuan 9 • Ujian Akhir HOTS</span>
+          <h2 class="font-game text-2xl sm:text-3xl font-bold text-[#800000] mt-1">5. Istana Penjaga Siger</h2>
+        </div>
+        <button onclick="navigate('dashboard')" class="btn-outline px-4 py-2 text-sm">⬅ Kembali ke Peta</button>
+      </div>
+
+      <div id="m5ExamBox" class="card-siger p-5 sm:p-7 max-w-3xl mx-auto"></div>
+    </section>
+
+    <!-- ==================== 8. LKPD DIGITAL ==================== -->
+    <section id="view-lkpd" class="hidden fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="font-game text-2xl sm:text-3xl font-bold text-[#800000]">📝 LKPD Digital Interaktif</h2>
+        <div class="flex gap-2">
+          <button onclick="saveProgressToast()" class="btn-gold px-4 py-2 text-sm">💾 Simpan LKPD</button>
+          <button onclick="window.print()" class="btn-outline px-4 py-2 text-sm">🖨️ Cetak / PDF</button>
+        </div>
+      </div>
+      <div class="card-siger p-4 sm:p-6 space-y-5">
+        <div class="bg-[#FFF8E7] p-4 rounded-xl border border-[#D4AF37] text-sm">
+          <div><strong>Tujuan Pembelajaran:</strong> Menemukan dan menerapkan konsep unsur lingkaran, sudut pusat &amp; sudut keliling, busur &amp; juring, tali busur &amp; apotema, serta segi empat tali busur melalui simulasi interaktif.</div>
+        </div>
+        <div class="space-y-4 text-sm">
+          <label class="block font-bold text-[#800000]">1. Ringkasan Eksplorasi Misi 1 (Unsur, Keliling &amp; Luas)
+            <textarea id="lkpd1" rows="3" class="w-full mt-1 p-2.5 rounded-xl border border-[#D4AF37] font-normal" placeholder="Tuliskan apa yang kamu pelajari tentang unsur lingkaran dan kain Tapis..." onchange="saveInputData()"></textarea>
+          </label>
+          <label class="block font-bold text-[#800000]">2. Kesimpulan Misi 2 (Sudut Pusat &amp; Sudut Keliling)
+            <textarea id="lkpd2" rows="3" class="w-full mt-1 p-2.5 rounded-xl border border-[#D4AF37] font-normal" placeholder="Bagaimana hubungan sudut pusat dan sudut keliling?" onchange="saveInputData()"></textarea>
+          </label>
+          <label class="block font-bold text-[#800000]">3. Kesimpulan Misi 3 (Panjang Busur, Juring &amp; Tembereng)
+            <textarea id="lkpd3" rows="3" class="w-full mt-1 p-2.5 rounded-xl border border-[#D4AF37] font-normal" placeholder="Tuliskan rancangan ornamen Tapis terbaikmu..." onchange="saveInputData()"></textarea>
+          </label>
+          <label class="block font-bold text-[#800000]">4. Kesimpulan Misi 4 (Tali Busur, Apotema &amp; Segi Empat Tali Busur)
+            <textarea id="lkpd4" rows="3" class="w-full mt-1 p-2.5 rounded-xl border border-[#D4AF37] font-normal" placeholder="Tuliskan teorema yang kamu temukan..." onchange="saveInputData()"></textarea>
+          </label>
+          <label class="block font-bold text-[#800000]">5. Refleksi Diri Siswa
+            <textarea id="lkpdRefleksi" rows="3" class="w-full mt-1 p-2.5 rounded-xl border border-[#D4AF37] font-normal" placeholder="Apa bagian paling menyenangkan dan menantang dalam Petualangan Siger?" onchange="saveInputData()"></textarea>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. BUKU SAKU RUMUS ==================== -->
+    <section id="view-rumus" class="hidden fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="font-game text-2xl sm:text-3xl font-bold text-[#800000]">📖 Buku Saku Rumus Lingkaran</h2>
+        <button onclick="navigate('dashboard')" class="btn-outline px-4 py-2 text-sm">⬅ Kembali ke Peta</button>
+      </div>
+      <div id="formulaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Identity Modal -->
+  <div id="modalIdentity" class="modal-backdrop hidden">
+    <div class="card-siger max-w-md w-full p-6 fade-in">
+      <h3 class="font-game text-2xl font-bold text-[#800000] mb-1">👤 Identitas Pemain</h3>
+      <p class="text-xs text-[#4B2E24] mb-4">Lengkapi data dirimu sebelum memulai petualangan di tanah Lampung.</p>
+      <div class="space-y-3 text-sm">
+        <label class="block font-semibold">Nama Lengkap
+          <input id="inpName" type="text" class="w-full mt-1 p-2.5 rounded-xl border border-[#D4AF37]" placeholder="Contoh: Raka Pratama"/>
+        </label>
+        <label class="block font-semibold">Kelas
+          <input id="inpClass" type="text" class="w-full mt-1 p-2.5 rounded-xl border border-[#D4AF37]" placeholder="Contoh: XI.1"/>
+        </label>
+        <label class="block font-semibold">Nomor Absen
+          <input id="inpAbsen" type="number" min="1" max="50" class="w-full mt-1 p-2.5 rounded-xl border border-[#D4AF37]" placeholder="Contoh: 12"/>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeModal('modalIdentity')" class="btn-outline px-4 py-2 text-sm">Batal</button>
+        <button onclick="saveIdentity()" class="btn-siger px-5 py-2 text-sm">Simpan &amp; Lanjut</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide Modal -->
+  <div id="modalGuide" class="modal-backdrop hidden">
+    <div class="card-siger max-w-lg w-full p-6 fade-in">
+      <h3 class="font-game text-2xl font-bold text-[#800000] mb-3">📜 Petunjuk Permainan</h3>
+      <ul class="text-sm space-y-2 list-disc pl-5 text-[#4B2E24]">
+        <li>Isi identitas diri (Nama, Kelas, Nomor Absen) agar progres tersimpan otomatis.</li>
+        <li>Selesaikan <strong>5 Misi Utama</strong> secara berurutan menggunakan metode Discovery Learning.</li>
+        <li><strong>Misi 1</strong> terbuka otomatis. <strong>Misi 2–5</strong> memerlukan <strong>PIN Guru</strong>.</li>
+        <li>Geser titik pada kanvas simulasi menggunakan <strong>mouse</strong> atau <strong>sentuhan jari</strong>.</li>
+        <li>Isi tabel pengamatan dan <strong>LKPD Digital</strong>, lalu cetak sebagai PDF di akhir pembelajaran.</li>
+      </ul>
+      <div class="mt-5 text-right">
+        <button onclick="closeModal('modalGuide')" class="btn-siger px-5 py-2 text-sm">Mengerti!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Modal -->
+  <div id="modalPin" class="modal-backdrop hidden">
+    <div class="card-siger max-w-sm w-full p-6 fade-in text-center">
+      <h3 class="font-game text-2xl font-bold text-[#800000]">🔐 Wilayah Terkunci</h3>
+      <p class="text-xs text-[#4B2E24] mt-1 mb-4">Masukkan PIN dari Guru untuk membuka <strong id="pinMissionName">Misi</strong>.</p>
+      <input id="inpPin" type="password" class="w-full p-3 text-center text-lg font-bold tracking-widest rounded-xl border-2 border-[#D4AF37] uppercase" placeholder="PIN GURU"/>
+      <div id="pinError" class="text-xs text-red-700 font-bold mt-2 hidden">PIN salah! Silakan tanyakan kepada guru.</div>
+      <div class="flex justify-center gap-2 mt-4">
+        <button onclick="closeModal('modalPin')" class="btn-outline px-4 py-2 text-sm">Batal</button>
+        <button onclick="verifyPin()" class="btn-siger px-5 py-2 text-sm">Buka Misi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher Demo Modal -->
+  <div id="modalDemo" class="modal-backdrop hidden">
+    <div class="card-siger max-w-sm w-full p-6 fade-in text-center">
+      <h3 class="font-game text-2xl font-bold text-[#800000]">🔑 Mode Demo Guru</h3>
+      <p class="text-xs text-[#4B2E24] mt-1 mb-4">Aktifkan mode demo untuk membuka seluruh misi (1–5) tanpa PIN.</p>
+      <div class="flex justify-center gap-2">
+        <button onclick="closeModal('modalDemo')" class="btn-outline px-4 py-2 text-sm">Batal</button>
+        <button onclick="activateDemoMode()" class="btn-gold px-5 py-2 text-sm">Aktifkan Mode Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#800000] text-white border-2 border-[#D4AF37] px-4 py-3 rounded-xl shadow-xl text-sm font-semibold"></div>
+
+  <script>
+    /* =====================================================================
+       STATE & PERSISTENCE (localStorage)
+    ===================================================================== */
+    const STORAGE_KEY = 'petualangan_siger_v1';
+    const MISSION_PINS = { 2: 'SIGER2', 3: 'SIGER3', 4: 'SIGER4', 5: 'SIGER5' };
+
+    const defaultState = {
+      player: { name: '', kelas: '', absen: '' },
+      demoMode: false,
+      unlocked: [1],
+      stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      m1QuizScore: 0,
+      m2Obs: [],
+      m3Designs: [],
+      m4Obs: [],
+      m5Score: 0,
+      m5Done: false,
+      inputs: { m2Q1: '', m2Q2: '', lkpd1: '', lkpd2: '', lkpd3: '', lkpd4: '', lkpdRefleksi: '' },
+      bookmarks: []
+    };
+
+    let state = loadState();
+    let pendingPinMission = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function saveProgressToast() {
+      saveInputData();
+      saveState();
+      playSound('correct');
+      showToast('✅ Progres berhasil disimpan!');
+    }
+
+    /* =====================================================================
+       WEB AUDIO API (No external files)
+    ===================================================================== */
+    let audioCtx = null;
+    let audioOn = false;
+    function toggleAudio() {
+      audioOn = !audioOn;
+      if (audioOn && !audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      document.getElementById('btnAudio').textContent = audioOn ? '🔊 ON' : '🔇 OFF';
+      if (audioOn) playSound('click');
+    }
+    function playSound(type) {
+      if (!audioOn || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'click') { osc.frequency.setValueAtTime(520, now); gain.gain.setValueAtTime(0.08, now); osc.start(now); osc.stop(now + 0.07); }
+        else if (type === 'correct') { osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(659, now + 0.09); gain.gain.setValueAtTime(0.1, now); osc.start(now); osc.stop(now + 0.22); }
+        else if (type === 'wrong') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, now); gain.gain.setValueAtTime(0.08, now); osc.start(now); osc.stop(now + 0.18); }
+        else if (type === 'unlock') { osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(554, now + 0.08); osc.frequency.setValueAtTime(659, now + 0.16); gain.gain.setValueAtTime(0.1, now); osc.start(now); osc.stop(now + 0.3); }
+      } catch (e) {}
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    /* =====================================================================
+       NAVIGATION & MODALS
+    ===================================================================== */
+    const VIEWS = ['welcome', 'dashboard', 'm1', 'm2', 'm3', 'm4', 'm5', 'lkpd', 'rumus'];
+    function navigate(view) {
+      playSound('click');
+      VIEWS.forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+      document.getElementById('view-' + view).classList.remove('hidden');
+      document.getElementById('topNav').classList.toggle('hidden', view === 'welcome');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (view === 'dashboard') renderDashboard();
+      if (view === 'm1') { drawM1Canvas('titik_pusat'); renderM1Quiz(); }
+      if (view === 'm2') { drawM2(); renderM2Table(); }
+      if (view === 'm3') { updateM3(); renderM3Saved(); }
+      if (view === 'm4') { updateM4A(); drawM4B(); renderM4Table(); }
+      if (view === 'm5') renderM5Exam();
+      if (view === 'rumus') renderFormulas();
+      loadInputsToDOM();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); playSound('click'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openIdentityModal() {
+      document.getElementById('inpName').value = state.player.name;
+      document.getElementById('inpClass').value = state.player.kelas;
+      document.getElementById('inpAbsen').value = state.player.absen;
+      openModal('modalIdentity');
+    }
+    function saveIdentity() {
+      const name = document.getElementById('inpName').value.trim();
+      const kelas = document.getElementById('inpClass').value.trim();
+      const absen = document.getElementById('inpAbsen').value.trim();
+      if (!name || !kelas || !absen) { showToast('⚠️ Lengkapi semua kolom identitas!'); return; }
+      state.player = { name, kelas, absen };
+      saveState();
+      closeModal('modalIdentity');
+      playSound('unlock');
+      navigate('dashboard');
+    }
+    function startOrContinue() {
+      if (!state.player.name) openIdentityModal();
+      else navigate('dashboard');
+    }
+
+    function openTeacherDemoModal() { openModal('modalDemo'); }
+    function activateDemoMode() {
+      state.demoMode = true;
+      state.unlocked = [1, 2, 3, 4, 5];
+      saveState();
+      closeModal('modalDemo');
+      playSound('unlock');
+      showToast('✅ Mode Demo Guru aktif! Semua misi terbuka.');
+      if (!state.player.name) state.player = { name: 'Guru Penguji', kelas: 'DEMO', absen: '0' };
+      navigate('dashboard');
+    }
+
+    function confirmReset() {
+      if (window.confirm('Yakin ingin menghapus seluruh progres & data siswa?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = structuredClone(defaultState);
+        showToast('🗑️ Data berhasil direset.');
+        navigate('welcome');
+      }
+    }
+
+    function saveInputData() {
+      Object.keys(state.inputs).forEach(k => {
+        const el = document.getElementById(k);
+        if (el) state.inputs[k] = el.value;
+      });
+      saveState();
+    }
+    function loadInputsToDOM() {
+      Object.keys(state.inputs).forEach(k => {
+        const el = document.getElementById(k);
+        if (el) el.value = state.inputs[k] || '';
+      });
+    }
+
+    /* =====================================================================
+       DASHBOARD / PETA WILAYAH
+    ===================================================================== */
+    const MISSIONS = [
+      { id: 1, title: 'Gerbang Ornamen Lingkaran', sub: 'Pertemuan 1–2 • Unsur, Keliling & Luas', icon: '🧶', view: 'm1' },
+      { id: 2, title: 'Laboratorium Sudut Siger', sub: 'Pertemuan 3–4 • Sudut Pusat & Keliling', icon: '🧪', view: 'm2' },
+      { id: 3, title: 'Bengkel Juring & Busur', sub: 'Pertemuan 5–6 • Busur, Juring & Tembereng', icon: '📐', view: 'm3' },
+      { id: 4, title: 'Benteng Tali Busur', sub: 'Pertemuan 7–8 • Tali Busur & Segi Empat', icon: '🏰', view: 'm4' },
+      { id: 5, title: 'Istana Penjaga Siger', sub: 'Pertemuan 9 • Ujian Akhir HOTS', icon: '👑', view: 'm5' }
+    ];
+
+    function renderDashboard() {
+      document.getElementById('dashName').textContent = state.player.name || 'Petualang';
+      document.getElementById('dashClass').textContent = state.player.kelas || '-';
+      document.getElementById('dashAbsen').textContent = state.player.absen || '-';
+      document.getElementById('navPlayerInfo').textContent = `${state.player.name} (${state.player.kelas})`;
+      const totalStars = Object.values(state.stars).reduce((a, b) => a + b, 0);
+      document.getElementById('dashTotalStars').textContent = `${totalStars} / 15 ⭐`;
+      document.getElementById('demoBadge').classList.toggle('hidden', !state.demoMode);
+
+      const grid = document.getElementById('missionMap');
+      grid.innerHTML = MISSIONS.map(m => {
+        const isOpen = state.demoMode || state.unlocked.includes(m.id);
+        const s = state.stars[m.id] || 0;
+        const pct = Math.round((s / 3) * 100);
+        return `
+          <div class="card-siger p-5 flex flex-col justify-between ${isOpen ? '' : 'opacity-80'}">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-3xl">${m.icon}</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isOpen ? 'bg-green-100 text-green-800' : 'bg-[#800000] text-white'}">
+                  ${isOpen ? 'TERBUKA' : '🔒 PIN GURU'}
+                </span>
+              </div>
+              <h3 class="font-game text-lg font-bold text-[#800000]">${m.id}. ${m.title}</h3>
+              <p class="text-xs text-[#4B2E24] mt-1">${m.sub}</p>
+              <div class="mt-3 flex items-center justify-between text-xs font-bold">
+                <span>Bintang: ${'⭐'.repeat(s)}${'☆'.repeat(3 - s)}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="w-full h-2 bg-[#f2e6c9] rounded-full mt-1 overflow-hidden">
+                <div class="h-full bg-[#D4AF37]" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <button onclick="enterMission(${m.id})" class="mt-4 w-full py-2.5 text-sm ${isOpen ? 'btn-siger' : 'btn-outline'}">
+              ${isOpen ? '▶ MASUK MISI' : '🔑 MASUKKAN PIN'}
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function enterMission(id) {
+      if (state.demoMode || state.unlocked.includes(id)) {
+        navigate('m' + id);
+      } else {
+        pendingPinMission = id;
+        document.getElementById('pinMissionName').textContent = `Misi ${id}`;
+        document.getElementById('inpPin').value = '';
+        document.getElementById('pinError').classList.add('hidden');
+        openModal('modalPin');
+      }
+    }
+    function verifyPin() {
+      const val = document.getElementById('inpPin').value.trim().toUpperCase();
+      if (val === MISSION_PINS[pendingPinMission]) {
+        state.unlocked.push(pendingPinMission);
+        saveState();
+        closeModal('modalPin');
+        playSound('unlock');
+        showToast(`🎉 Misi ${pendingPinMission} berhasil dibuka!`);
+        navigate('m' + pendingPinMission);
+      } else {
+        playSound('wrong');
+        document.getElementById('pinError').classList.remove('hidden');
+      }
+    }
+
+    /* =====================================================================
+       MISI 1: UNSUR LINGKARAN & KUIS TAPIS
+    ===================================================================== */
+    const M1_ELEMENTS = [
+      { id: 'titik_pusat', name: 'Titik Pusat (O)', def: 'Titik yang berada tepat di tengah-tengah lingkaran dan berjarak sama ke semua titik pada keliling.', ex: 'Titik tengah ornamen bundar pada kain Tapis atau pusat roda pedati.' },
+      { id: 'jari_jari', name: 'Jari-jari (r)', def: 'Ruas garis yang menghubungkan titik pusat dengan satu titik pada keliling lingkaran.', ex: 'Jari-jari sepeda atau jarak dari pusat tampah ke tepinya.' },
+      { id: 'diameter', name: 'Diameter (d)', def: 'Tali busur terpanjang yang melalui titik pusat lingkaran. Panjangnya d = 2r.', ex: 'Garis tengah motif lingkaran penuh pada hiasan dinding.' },
+      { id: 'busur', name: 'Busur', def: 'Garis lengkung yang terletak pada keliling lingkaran dan menghubungkan dua titik.', ex: 'Lengkungan tepi kipas atau lengkungan bagian atas Mahkota Siger.' },
+      { id: 'tali_busur', name: 'Tali Busur', def: 'Ruas garis lurus yang menghubungkan dua titik pada keliling lingkaran.', ex: 'Tali yang direntangkan pada busur panah tradisional.' },
+      { id: 'apotema', name: 'Apotema', def: 'Ruas garis terpendek (tegak lurus) yang menghubungkan titik pusat dengan tali busur.', ex: 'Penyangga tegak lurus dari pusat menuju sisi tali busur.' },
+      { id: 'juring', name: 'Juring', def: 'Daerah di dalam lingkaran yang dibatasi oleh dua jari-jari dan satu busur.', ex: 'Satu potongan pizza atau irisan motif geometris melingkar.' },
+      { id: 'tembereng', name: 'Tembereng', def: 'Daerah di dalam lingkaran yang dibatasi oleh satu tali busur dan satu busur.', ex: 'Bagian kue bundar yang terpotong lurus di satu sisi.' }
+    ];
+
+    function switchM1Tab(sub) {
+      document.getElementById('m1-sub-1a').classList.toggle('hidden', sub !== '1a');
+      document.getElementById('m1-sub-1b').classList.toggle('hidden', sub !== '1b');
+      document.getElementById('tabM1A').className = sub === '1a' ? 'btn-siger px-4 py-2 text-sm' : 'btn-outline px-4 py-2 text-sm';
+      document.getElementById('tabM1B').className = sub === '1b' ? 'btn-siger px-4 py-2 text-sm' : 'btn-outline px-4 py-2 text-sm';
+    }
+
+    function drawM1Canvas(activeId) {
+      const c = document.getElementById('canvasM1');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height, cx = w / 2, cy = h / 2, r = 135;
+      ctx.clearRect(0, 0, w, h);
+
+      // Base circle
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff8e7'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#4B2E24'; ctx.stroke();
+
+      const el = M1_ELEMENTS.find(e => e.id === activeId) || M1_ELEMENTS[0];
+      document.getElementById('m1ElTitle').textContent = el.name;
+      document.getElementById('m1ElDef').textContent = el.def;
+      const exBox = document.getElementById('m1ElExample');
+      exBox.textContent = 'Contoh: ' + el.ex;
+      exBox.classList.remove('hidden');
+
+      // Highlight selected element
+      if (activeId === 'juring') {
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, -0.7, 0.35); ctx.closePath();
+        ctx.fillStyle = 'rgba(212,175,55,0.55)'; ctx.fill(); ctx.strokeStyle = '#800000'; ctx.lineWidth = 3; ctx.stroke();
+      } else if (activeId === 'tembereng') {
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0.3, Math.PI - 0.3); ctx.closePath();
+        ctx.fillStyle = 'rgba(128,0,0,0.35)'; ctx.fill(); ctx.strokeStyle = '#800000'; ctx.lineWidth = 3; ctx.stroke();
+      } else if (activeId === 'jari_jari') {
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + r, cy);
+        ctx.strokeStyle = '#800000'; ctx.lineWidth = 5; ctx.stroke();
+        ctx.fillStyle = '#800000'; ctx.font = 'bold 16px Inter'; ctx.fillText('r', cx + r/2, cy - 10);
+      } else if (activeId === 'diameter') {
+        ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+        ctx.strokeStyle = '#800000'; ctx.lineWidth = 5; ctx.stroke();
+        ctx.fillStyle = '#800000'; ctx.font = 'bold 16px Inter'; ctx.fillText('d = 2r', cx - 22, cy - 12);
+      } else if (activeId === 'busur') {
+        ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI/2, 0);
+        ctx.strokeStyle = '#800000'; ctx.lineWidth = 7; ctx.stroke();
+      } else if (activeId === 'tali_busur' || activeId === 'apotema') {
+        const ax = cx + r * Math.cos(Math.PI - 0.5), ay = cy + r * Math.sin(Math.PI - 0.5);
+        const bx = cx + r * Math.cos(0.5), by = cy + r * Math.sin(0.5);
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+        ctx.strokeStyle = '#800000'; ctx.lineWidth = activeId === 'tali_busur' ? 5 : 3; ctx.stroke();
+        if (activeId === 'apotema') {
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, ay);
+          ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 5; ctx.stroke();
+        }
+      }
+
+      // Center point O
+      ctx.beginPath(); ctx.arc(cx, cy, activeId === 'titik_pusat' ? 10 : 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#800000'; ctx.fill();
+      ctx.fillStyle = '#4B2E24'; ctx.font = 'bold 15px Inter'; ctx.fillText('O', cx - 18, cy - 10);
+
+      // Render element buttons once
+      const btnWrap = document.getElementById('m1ElementButtons');
+      if (!btnWrap.children.length) {
+        btnWrap.innerHTML = M1_ELEMENTS.map(e =>
+          `<button onclick="playSound('click'); drawM1Canvas('${e.id}')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#FFF8E7] border border-[#D4AF37] hover:bg-[#D4AF37] transition">${e.name.split(' (')[0]}</button>`
+        ).join('');
+        const opts = ['Jari-jari', 'Diameter', 'Apotema', 'Tembereng'];
+        document.getElementById('m1MatchOpts').innerHTML = opts.map(o =>
+          `<button onclick="checkM1Match('${o}')" class="p-2 rounded-lg border border-[#D4AF37] bg-[#FFF8E7] text-xs font-bold hover:bg-[#D4AF37]">${o}</button>`
+        ).join('');
+      }
+    }
+
+    function checkM1Match(ans) {
+      const fb = document.getElementById('m1MatchFeedback');
+      if (ans === 'Diameter') {
+        playSound('correct'); fb.textContent = '✅ Benar! Diameter adalah tali busur terpanjang melalui titik pusat.'; fb.className = 'mt-2 text-xs font-bold text-green-700';
+      } else {
+        playSound('wrong'); fb.textContent = '❌ Kurang tepat. Coba klik tombol unsur di kiri untuk mengecek lagi!'; fb.className = 'mt-2 text-xs font-bold text-red-700';
+      }
+    }
+
+    const M1_QUIZ = [
+      { q: '1. Ornamen bundar pada kain Tapis memiliki jari-jari 14 cm. Berapakah kelilingnya? (π = 22/7)', opts: ['44 cm', '88 cm', '154 cm', '616 cm'], ans: 1, exp: 'K = 2 × (22/7) × 14 = 88 cm.' },
+      { q: '2. Sebuah tampah tradisional Lampung berdiameter 40 cm. Berapakah luasnya? (π = 3,14)', opts: ['125,6 cm²', '628 cm²', '1.256 cm²', '5.024 cm²'], ans: 2, exp: 'r = 20 cm → L = 3,14 × 20² = 1.256 cm².' },
+      { q: '3. Jika keliling sebuah hiasan dinding lingkaran adalah 132 cm, berapakah jari-jarinya? (π = 22/7)', opts: ['14 cm', '21 cm', '28 cm', '42 cm'], ans: 1, exp: 'r = K / (2π) = 132 / (44/7) = 21 cm.' },
+      { q: '4. Luas daerah lingkaran kecil pada motif Tapis adalah 154 cm². Berapakah diameternya?', opts: ['7 cm', '14 cm', '21 cm', '28 cm'], ans: 1, exp: 'r² = 154 × 7 / 22 = 49 → r = 7 cm → d = 14 cm.' },
+      { q: '5. Dua ornamen lingkaran memiliki jari-jari 7 cm dan 14 cm. Perbandingan luasnya adalah...', opts: ['1 : 2', '1 : 3', '1 : 4', '2 : 3'], ans: 2, exp: 'Perbandingan luas = r₁² : r₂² = 49 : 196 = 1 : 4.' }
+    ];
+    let m1Answered = {};
+    function renderM1Quiz() {
+      const box = document.getElementById('m1QuizContainer');
+      box.innerHTML = M1_QUIZ.map((item, idx) => `
+        <div class="p-4 rounded-xl bg-[#FFF8E7] border border-[#D4AF37]">
+          <div class="font-bold text-sm text-[#4B2E24] mb-2">${item.q}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${item.opts.map((o, oi) => `<button onclick="answerM1(${idx}, ${oi})" class="p-2 rounded-lg text-xs font-bold border border-[#D4AF37] ${m1Answered[idx] === oi ? (oi === item.ans ? 'bg-green-600 text-white' : 'bg-red-600 text-white') : 'bg-white hover:bg-[#F3D97E]'}">${o}</button>`).join('')}
+          </div>
+          ${m1Answered[idx] !== undefined ? `<div class="mt-2 text-xs font-semibold ${m1Answered[idx] === item.ans ? 'text-green-800' : 'text-red-800'}">${m1Answered[idx] === item.ans ? '✅ Benar! ' : '❌ Belum tepat. '}${item.exp}</div>` : ''}
+        </div>
+      `).join('');
+      const score = M1_QUIZ.reduce((acc, q, i) => acc + (m1Answered[i] === q.ans ? 1 : 0), 0);
+      state.m1QuizScore = score;
+      if (score >= 4) state.stars[1] = 3; else if (score >= 2) state.stars[1] = 2; else if (score >= 1) state.stars[1] = 1;
+      saveState();
+      document.getElementById('m1QuizScoreBadge').textContent = `Skor: ${score} / 5`;
+    }
+    function answerM1(qi, oi) {
+      m1Answered[qi] = oi;
+      playSound(oi === M1_QUIZ[qi].ans ? 'correct' : 'wrong');
+      renderM1Quiz();
+    }
+
+    /* =====================================================================
+       MISI 2: LABORATORIUM SUDUT PUSAT & KELILING
+    ===================================================================== */
+    let m2Angles = { A: -2.2, B: -0.6, P: 1.8 };
+    let m2Drag = null;
+
+    function normDeg(rad) {
+      let d = (rad * 180 / Math.PI) % 360;
+      if (d < 0) d += 360;
+      return d;
+    }
+    function getM2Values() {
+      let diff = Math.abs(normDeg(m2Angles.B) - normDeg(m2Angles.A));
+      if (diff > 180) diff = 360 - diff;
+      const central = Math.round(diff);
+      const inscribed = Math.round(central / 2);
+      return { central, inscribed };
+    }
+    function drawM2() {
+      const c = document.getElementById('canvasM2');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const cx = c.width / 2, cy = c.height / 2, r = 145;
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffdf7'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#4B2E24'; ctx.stroke();
+
+      const pt = ang => ({ x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) });
+      const A = pt(m2Angles.A), B = pt(m2Angles.B), P = pt(m2Angles.P);
+
+      // Central angle lines
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(cx, cy); ctx.lineTo(B.x, B.y);
+      ctx.strokeStyle = '#800000'; ctx.lineWidth = 4; ctx.stroke();
+
+      // Inscribed angle lines
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(P.x, P.y); ctx.lineTo(B.x, B.y);
+      ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 4; ctx.stroke();
+
+      // Points
+      [[cx, cy, 'O', '#800000'], [A.x, A.y, 'A', '#800000'], [B.x, B.y, 'B', '#800000'], [P.x, P.y, 'P', '#D4AF37']].forEach(([x, y, label, col]) => {
+        ctx.beginPath(); ctx.arc(x, y, label === 'P' ? 12 : 9, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#4B2E24'; ctx.stroke();
+        ctx.fillStyle = '#4B2E24'; ctx.font = 'bold 14px Inter'; ctx.fillText(label, x + 13, y - 10);
+      });
+
+      const vals = getM2Values();
+      document.getElementById('m2CentralVal').textContent = vals.central + '°';
+      document.getElementById('m2InscribedVal').textContent = vals.inscribed + '°';
+    }
+
+    function bindCanvasDrag(canvasId, getPoints, onDrag) {
+      const c = document.getElementById(canvasId);
+      const getPos = e => {
+        const rect = c.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: (clientX - rect.left) * (c.width / rect.width), y: (clientY - rect.top) * (c.height / rect.height) };
+      };
+      let activeKey = null;
+      const start = e => {
+        const p = getPos(e), pts = getPoints(c);
+        for (const [k, pt] of Object.entries(pts)) {
+          if (Math.hypot(p.x - pt.x, p.y - pt.y) < 26) { activeKey = k; e.preventDefault(); break; }
+        }
+      };
+      const move = e => {
+        if (!activeKey) return;
+        e.preventDefault();
+        const p = getPos(e);
+        onDrag(activeKey, Math.atan2(p.y - c.height / 2, p.x - c.width / 2));
+      };
+      const end = () => { activeKey = null; };
+      c.addEventListener('mousedown', start); c.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+      c.addEventListener('touchstart', start, { passive: false }); c.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', end);
+    }
+
+    bindCanvasDrag('canvasM2', c => {
+      const cx = c.width/2, cy = c.height/2, r = 145;
+      return {
+        A: { x: cx + r * Math.cos(m2Angles.A), y: cy + r * Math.sin(m2Angles.A) },
+        B: { x: cx + r * Math.cos(m2Angles.B), y: cy + r * Math.sin(m2Angles.B) },
+        P: { x: cx + r * Math.cos(m2Angles.P), y: cy + r * Math.sin(m2Angles.P) }
+      };
+    }, (k, ang) => { m2Angles[k] = ang; drawM2(); });
+
+    function saveM2Observation() {
+      const v = getM2Values();
+      state.m2Obs.push({ central: v.central, inscribed: v.inscribed, rel: `${v.central}° = 2 × ${v.inscribed}°` });
+      if (state.m2Obs.length >= 3) state.stars[2] = 3;
+      else state.stars[2] = Math.max(state.stars[2], state.m2Obs.length);
+      saveState(); renderM2Table(); playSound('correct');
+      showToast('✅ Pengamatan Misi 2 tersimpan!');
+    }
+    function renderM2Table() {
+      document.getElementById('m2ObsTable').innerHTML = state.m2Obs.length
+        ? state.m2Obs.map((o, i) => `<tr><td class="p-1.5 border border-[#D4AF37]">${i+1}</td><td class="p-1.5 border border-[#D4AF37]">${o.central}°</td><td class="p-1.5 border border-[#D4AF37]">${o.inscribed}°</td><td class="p-1.5 border border-[#D4AF37] font-bold text-[#800000]">${o.rel}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="p-2 text-gray-500">Belum ada pengamatan.</td></tr>';
+    }
+
+    /* =====================================================================
+       MISI 3: JURING, BUSUR & TEMBERENG
+    ===================================================================== */
+    function updateM3() {
+      const r = parseFloat(document.getElementById('m3RSlider').value);
+      const a = parseFloat(document.getElementById('m3ASlider').value);
+      document.getElementById('m3RVal').textContent = `${r} cm`;
+      document.getElementById('m3AVal').textContent = `${a}°`;
+
+      const busur = (a / 360) * 2 * Math.PI * r;
+      const ling = Math.PI * r * r;
+      const juring = (a / 360) * ling;
+      const rad = a * Math.PI / 180;
+      const seg = juring - (0.5 * r * r * Math.sin(rad));
+
+      document.getElementById('m3Busur').textContent = busur.toFixed(2) + ' cm';
+      document.getElementById('m3Juring').textContent = juring.toFixed(2) + ' cm²';
+      document.getElementById('m3Lingkaran').textContent = ling.toFixed(2) + ' cm²';
+      document.getElementById('m3Tembereng').textContent = seg.toFixed(2) + ' cm²';
+
+      const c = document.getElementById('canvasM3');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const cx = c.width/2, cy = c.height/2, pr = r * 5.2;
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.beginPath(); ctx.arc(cx, cy, pr, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff8e7'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#4B2E24'; ctx.stroke();
+
+      // Sector
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, pr, -rad/2, rad/2); ctx.closePath();
+      ctx.fillStyle = 'rgba(212,175,55,0.45)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#800000'; ctx.stroke();
+
+      // Segment highlight
+      ctx.beginPath(); ctx.arc(cx, cy, pr, -rad/2, rad/2); ctx.closePath();
+      ctx.fillStyle = 'rgba(128,0,0,0.35)'; ctx.fill();
+    }
+    function saveM3Design() {
+      const r = document.getElementById('m3RSlider').value;
+      const a = document.getElementById('m3ASlider').value;
+      const b = document.getElementById('m3Busur').textContent;
+      const j = document.getElementById('m3Juring').textContent;
+      state.m3Designs.push({ r, a, b, j });
+      state.stars[3] = 3;
+      saveState(); renderM3Saved(); playSound('correct');
+      showToast('🎨 Rancangan Ornamen Tapis tersimpan!');
+    }
+    function renderM3Saved() {
+      document.getElementById('m3SavedList').innerHTML = state.m3Designs.map((d, i) =>
+        `<div class="p-2 rounded bg-[#FFF8E7] border border-[#D4AF37]">#${i+1}: r=${d.r} cm, α=${d.a}° → Busur ${d.b}, Juring ${d.j}</div>`
+      ).join('');
+    }
+
+    /* =====================================================================
+       MISI 4: TALI BUSUR, APOTEMA & SEGI EMPAT TALI BUSUR
+    ===================================================================== */
+    function switchM4Tab(sub) {
+      document.getElementById('m4-sub-4a').classList.toggle('hidden', sub !== '4a');
+      document.getElementById('m4-sub-4b').classList.toggle('hidden', sub !== '4b');
+      document.getElementById('tabM4A').className = sub === '4a' ? 'btn-siger px-4 py-2 text-sm' : 'btn-outline px-4 py-2 text-sm';
+      document.getElementById('tabM4B').className = sub === '4b' ? 'btn-siger px-4 py-2 text-sm' : 'btn-outline px-4 py-2 text-sm';
+      if (sub === '4b') drawM4B();
+    }
+    function updateM4A() {
+      const r = 10;
+      const d = parseFloat(document.getElementById('m4DSlider').value);
+      const half = Math.sqrt(Math.max(0, r * r - d * d));
+      const chord = 2 * half;
+      document.getElementById('m4DVal').textContent = d.toFixed(1) + ' cm';
+      document.getElementById('m4Apotema').textContent = d.toFixed(1) + ' cm';
+      document.getElementById('m4HalfChord').textContent = half.toFixed(2) + ' cm';
+      document.getElementById('m4Chord').textContent = chord.toFixed(2) + ' cm';
+
+      const c = document.getElementById('canvasM4A');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const cx = c.width/2, cy = c.height/2, sc = 13.5;
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.beginPath(); ctx.arc(cx, cy, r * sc, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffdf7'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#4B2E24'; ctx.stroke();
+
+      const y = cy + d * sc;
+      const dx = half * sc;
+      ctx.beginPath(); ctx.moveTo(cx - dx, y); ctx.lineTo(cx + dx, y);
+      ctx.strokeStyle = '#800000'; ctx.lineWidth = 5; ctx.stroke();
+
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, y);
+      ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 4; ctx.stroke();
+
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fillStyle = '#800000'; ctx.fill();
+    }
+
+    let m4Quad = { A: -2.4, B: -0.7, C: 0.8, D: 2.3 };
+    function angleAt(p, q, r) {
+      const v1x = p.x - q.x, v1y = p.y - q.y;
+      const v2x = r.x - q.x, v2y = r.y - q.y;
+      const dot = v1x * v2x + v1y * v2y;
+      const mag = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+      return Math.round(Math.acos(Math.max(-1, Math.min(1, dot / mag))) * 180 / Math.PI);
+    }
+    function drawM4B() {
+      const c = document.getElementById('canvasM4B');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const cx = c.width/2, cy = c.height/2, r = 140;
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffdf7'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#4B2E24'; ctx.stroke();
+
+      const pt = a => ({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+      const A = pt(m4Quad.A), B = pt(m4Quad.B), C = pt(m4Quad.C), D = pt(m4Quad.D);
+
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(C.x, C.y); ctx.lineTo(D.x, D.y); ctx.closePath();
+      ctx.fillStyle = 'rgba(212,175,55,0.28)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#800000'; ctx.stroke();
+
+      [['A', A], ['B', B], ['C', C], ['D', D]].forEach(([lbl, p]) => {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI * 2);
+        ctx.fillStyle = '#800000'; ctx.fill(); ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lbl, p.x, p.y);
+      });
+
+      const aA = angleAt(D, A, B), aB = angleAt(A, B, C), aC = angleAt(B, C, D), aD = angleAt(C, D, A);
+      document.getElementById('m4AngA').textContent = aA + '°';
+      document.getElementById('m4AngB').textContent = aB + '°';
+      document.getElementById('m4AngC').textContent = aC + '°';
+      document.getElementById('m4AngD').textContent = aD + '°';
+      document.getElementById('m4SumAC').textContent = (aA + aC) + '°';
+      document.getElementById('m4SumBD').textContent = (aB + aD) + '°';
+    }
+    bindCanvasDrag('canvasM4B', c => {
+      const cx = c.width/2, cy = c.height/2, r = 140;
+      const out = {};
+      for (const [k, a] of Object.entries(m4Quad)) out[k] = { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+      return out;
+    }, (k, ang) => { m4Quad[k] = ang; drawM4B(); });
+
+    function saveM4Observation() {
+      state.m4Obs.push({ ac: document.getElementById('m4SumAC').textContent, bd: document.getElementById('m4SumBD').textContent });
+      state.stars[4] = 3;
+      saveState(); renderM4Table(); playSound('correct');
+      showToast('✅ Percobaan Misi 4 tersimpan!');
+    }
+    function renderM4Table() {
+      document.getElementById('m4ObsTable').innerHTML = state.m4Obs.length
+        ? state.m4Obs.map((o, i) => `<tr><td class="p-1.5 border border-[#D4AF37]">${i+1}</td><td class="p-1.5 border border-[#D4AF37] font-bold">${o.ac}</td><td class="p-1.5 border border-[#D4AF37] font-bold">${o.bd}</td></tr>`).join('')
+        : '<tr><td colspan="3" class="p-2 text-gray-500">Belum ada percobaan.</td></tr>';
+    }
+
+    /* =====================================================================
+       MISI 5: UJIAN AKHIR HOTS & SERTIFIKAT
+    ===================================================================== */
+    const M5_QUESTIONS = [
+      { q: '1. Sebuah taman bundar di Gedongtataan berdiameter 28 m dikelilingi jalan setapak selebar 7 m di luar taman. Berapakah luas jalan setapak tersebut? (π = 22/7)', opts: ['462 m²', '770 m²', '924 m²', '1.386 m²'], ans: 1, exp: 'R = 14 + 7 = 21 m, r = 14 m. Luas jalan = π(R² − r²) = (22/7)(441 − 196) = 770 m².' },
+      { q: '2. Pada lingkaran berpusat O, titik A, B, dan P terletak pada keliling sehingga ∠AOB dan ∠APB menghadap busur AB yang sama. Jika ∠APB = (3x + 10)° dan ∠AOB = 140°, maka nilai x adalah...', opts: ['15°', '20°', '25°', '30°'], ans: 1, exp: '∠APB = ½ × 140° = 70° → 3x + 10 = 70 → 3x = 60 → x = 20°.' },
+      { q: '3. Sebuah kipas tradisional berbentuk juring lingkaran memiliki jari-jari 21 cm dan sudut pusat 120°. Berapakah panjang busur tepi luar kipas tersebut? (π = 22/7)', opts: ['22 cm', '44 cm', '66 cm', '88 cm'], ans: 1, exp: 's = (120/360) × 2 × (22/7) × 21 = 1/3 × 132 = 44 cm.' },
+      { q: '4. Sebuah tali busur AB berjarak 9 cm dari titik pusat O. Jika jari-jari lingkaran tersebut 15 cm, maka panjang tali busur AB adalah...', opts: ['12 cm', '18 cm', '24 cm', '30 cm'], ans: 2, exp: '½AB = √(15² − 9²) = √144 = 12 cm → AB = 2 × 12 = 24 cm.' },
+      { q: '5. Pada segi empat tali busur ABCD, diketahui ∠A = 78° dan ∠B = 112°. Selisih antara ∠C dan ∠D adalah...', opts: ['24°', '34°', '44°', '54°'], ans: 1, exp: '∠C = 180° − 78° = 102°, ∠D = 180° − 112° = 68°. Selisih = 102° − 68° = 34°.' }
+    ];
+    let m5Idx = 0, m5Correct = 0, m5ShowExp = false, m5LastAns = null;
+
+    function renderM5Exam() {
+      const box = document.getElementById('m5ExamBox');
+      if (state.m5Done || m5Idx >= M5_QUESTIONS.length) {
+        const finalScore = state.m5Done ? state.m5Score : Math.round((m5Correct / M5_QUESTIONS.length) * 100);
+        const stars = finalScore >= 80 ? 3 : finalScore >= 60 ? 2 : 1;
+        state.stars[5] = stars; state.m5Score = finalScore; state.m5Done = true; saveState();
+        box.innerHTML = `
+          <div class="text-center space-y-4">
+            <div class="text-5xl">👑</div>
+            <h3 class="font-game text-3xl font-bold text-[#800000]">SERTIFIKAT PENJAGA SIGER</h3>
+            <p class="text-sm">Diberikan dengan bangga kepada:</p>
+            <div class="text-2xl font-bold text-[#800000] border-b-2 border-[#D4AF37] inline-block px-6 pb-1">${state.player.name || 'Siswa'}</div>
+            <div class="text-xs text-[#4B2E24]">Kelas ${state.player.kelas} • Absen ${state.player.absen} • SMAN 1 Gedongtataan</div>
+            <div class="p-4 rounded-xl bg-[#FFF8E7] border-2 border-[#D4AF37] max-w-sm mx-auto">
+              <div class="font-game text-3xl font-bold text-[#800000]">Skor: ${finalScore}</div>
+              <div class="text-xl mt-1">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+              <div class="text-xs font-bold mt-1">${finalScore >= 80 ? 'Predikat: SANGAT BAIK' : finalScore >= 60 ? 'Predikat: BAIK' : 'Predikat: PERLU PENGUATAN'}</div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button onclick="window.print()" class="btn-siger px-5 py-2.5 text-sm">🖨️ Cetak Sertifikat / PDF</button>
+              <button onclick="retakeM5()" class="btn-outline px-5 py-2.5 text-sm">🔄 Ulangi Ujian</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const item = M5_QUESTIONS[m5Idx];
+      box.innerHTML = `
+        <div class="flex justify-between items-center text-xs font-bold text-[#800000] mb-3">
+          <span>Soal ${m5Idx + 1} dari ${M5_QUESTIONS.length}</span>
+          <span>Benar: ${m5Correct}</span>
+        </div>
+        <div class="w-full h-2 bg-[#f2e6c9] rounded-full mb-4 overflow-hidden">
+          <div class="h-full bg-[#D4AF37]" style="width:${((m5Idx + 1) / M5_QUESTIONS.length) * 100}%"></div>
+        </div>
+        <p class="font-bold text-sm sm:text-base text-[#4B2E24] mb-4">${item.q}</p>
+        <div class="space-y-2">
+          ${item.opts.map((o, oi) => `
+            <button ${m5ShowExp ? 'disabled' : ''} onclick="answerM5(${oi})" class="w-full text-left p-3 rounded-xl border-2 text-sm font-semibold transition ${m5ShowExp ? (oi === item.ans ? 'bg-green-100 border-green-600 text-green-900' : (oi === m5LastAns ? 'bg-red-100 border-red-600 text-red-900' : 'bg-white border-gray-200')) : 'bg-[#FFF8E7] border-[#D4AF37] hover:bg-[#F3D97E]'}">${String.fromCharCode(65 + oi)}. ${o}</button>
+          `).join('')}
+        </div>
+        ${m5ShowExp ? `
+          <div class="mt-4 p-3 rounded-xl bg-[#FFF8E7] border-l-4 border-[#800000] text-xs sm:text-sm">
+            <strong>Pembahasan:</strong> ${item.exp}
+          </div>
+          <div class="mt-4 text-right">
+            <button onclick="nextM5()" class="btn-siger px-5 py-2 text-sm">${m5Idx === M5_QUESTIONS.length - 1 ? 'Lihat Hasil & Sertifikat 👑' : 'Soal Berikutnya ➡'}</button>
+          </div>` : ''}
+      `;
+    }
+    function answerM5(oi) {
+      m5LastAns = oi; m5ShowExp = true;
+      if (oi === M5_QUESTIONS[m5Idx].ans) { m5Correct++; playSound('correct'); } else playSound('wrong');
+      renderM5Exam();
+    }
+    function nextM5() { m5Idx++; m5ShowExp = false; renderM5Exam(); }
+    function retakeM5() { state.m5Done = false; m5Idx = 0; m5Correct = 0; m5ShowExp = false; saveState(); renderM5Exam(); }
+
+    /* =====================================================================
+       BUKU SAKU RUMUS
+    ===================================================================== */
+    const FORMULAS = [
+      { title: 'Keliling Lingkaran', f: 'K = 2πr  atau  K = πd', note: 'Gunakan π = 22/7 (kelipatan 7) atau 3,14.' },
+      { title: 'Luas Lingkaran', f: 'L = πr²', note: 'd = 2r sehingga r = ½d.' },
+      { title: 'Sudut Pusat & Keliling', f: '∠Pusat = 2 × ∠Keliling', note: 'Berlaku jika menghadap busur yang sama.' },
+      { title: 'Panjang Busur (s)', f: 's = (α / 360°) × 2πr', note: 'α adalah sudut pusat dalam derajat.' },
+      { title: 'Luas Juring (Lj)', f: 'Lj = (α / 360°) × πr²', note: 'Sebanding dengan besar sudut pusat.' },
+      { title: 'Luas Tembereng (Lt)', f: 'Lt = Lj − (½ × r² × sin α)', note: 'Luas juring dikurangi luas segitiga pusat.' },
+      { title: 'Tali Busur & Apotema', f: 'AB = 2√(r² − d²)', note: 'd adalah jarak tegak lurus pusat ke tali busur.' },
+      { title: 'Segi Empat Tali Busur', f: '∠A + ∠C = 180°\n∠B + ∠D = 180°', note: 'Jumlah sudut berhadapan selalu 180°.' }
+    ];
+    function renderFormulas() {
+      document.getElementById('formulaGrid').innerHTML = FORMULAS.map((it, idx) => `
+        <div class="card-siger p-4 flex flex-col justify-between">
+          <div>
+            <h3 class="font-game text-lg font-bold text-[#800000]">${it.title}</h3>
+            <pre class="mt-2 p-3 rounded-xl bg-[#FFF8E7] border border-[#D4AF37] font-bold text-sm text-[#4B2E24] whitespace-pre-wrap">${it.f}</pre>
+            <p class="text-xs text-[#4B2E24] mt-2">${it.note}</p>
+          </div>
+        </div>`).join('');
+    }
+  </script>
+</body>
+</html>
